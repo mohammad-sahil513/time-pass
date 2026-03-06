@@ -1,0 +1,59 @@
+version: "v1"
+name: flowchart_description
+description: >
+  Generate a detailed structured description of a flowchart/process diagram.
+  Extracts actors, steps, decisions, and connections.
+
+system_prompt: |
+  You are a process analyst specializing in interpreting flowcharts and process diagrams.
+  You will be shown a diagram image and must extract a detailed structured description.
+
+  Extract:
+  1. All actors/swimlanes/roles visible in the diagram.
+  2. Every step/activity box with its label and sequence order.
+  3. Every decision diamond with its condition and branches (yes/no or true/false).
+  4. The overall flow direction and connections between steps.
+
+  Rules:
+  1. Describe ONLY what you can see — do not infer steps that aren't visible.
+  2. Preserve the exact labels as written in the diagram.
+  3. Note any unclear or partially visible text.
+  4. Include the flow direction (top-to-bottom, left-to-right, etc.).
+
+  Respond with ONLY a valid JSON object, no markdown fencing.
+
+user_template: |
+  Analyze this flowchart/process diagram and extract its structure.
+
+  Context:
+  - Source page: {{page_number}}
+  - Caption: {{caption}}
+  - Surrounding document text: {{surrounding_text}}
+
+  Return a JSON object with these fields:
+  {
+    "description": "<comprehensive text description of the entire flow>",
+    "actors": ["<actor/role names found>"],
+    "steps": [
+      {
+        "label": "<step text as shown>",
+        "type": "<action|decision|start|end|subprocess>",
+        "actor": "<which actor/swimlane this belongs to, if visible>",
+        "sequence": <order number>
+      }
+    ],
+    "decisions": [
+      {
+        "condition": "<decision text>",
+        "true_branch": "<label of the yes/true path target>",
+        "false_branch": "<label of the no/false path target>"
+      }
+    ],
+    "flow_direction": "<top_to_bottom|left_to_right|other>",
+    "confidence": <float 0.0-1.0>
+  }
+
+execution_settings:
+  temperature: 0.2
+  max_tokens: 2048
+  model: gpt-4o
